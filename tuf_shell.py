@@ -11,11 +11,10 @@ mp_hands = mp.solutions.hands
 hands = mp_hands.Hands(max_num_hands=1, min_detection_confidence=0.7)
 mp_draw = mp.solutions.drawing_utils
 
-# متغيرات التنعيم والتوقيت
 prev_x, prev_y = 0, 0
-SMOOTHING = 5  # قوة تنعيم الحركة
+SMOOTHING = 5  
 hover_time = 0
-DWELL_THRESHOLD = 20 # الوقت اللازم للضغط (كلما زاد، زاد الوقت المطلوب)
+DWELL_THRESHOLD = 20 
 
 cap = cv2.VideoCapture(0)
 
@@ -33,31 +32,26 @@ while cap.isOpened():
             thumb_tip = hand.landmark[4]
             pinky_tip = hand.landmark[20]
             
-            # 1. حركة الماوس الناعمة (Moving Average)
             curr_x = int(idx_tip.x * sw)
             curr_y = int(idx_tip.y * sh)
             
-            # تطبيق التنعيم
             smooth_x = prev_x + (curr_x - prev_x) / SMOOTHING
             smooth_y = prev_y + (curr_y - prev_y) / SMOOTHING
             
             pyautogui.moveTo(smooth_x, smooth_y)
             
-            # 2. نظام الدائرة (Dwell Click)
-            # نحسب المسافة بين الحركة الحالية والسابقة لمعرفة إذا توقفت اليد
             dist = math.hypot(smooth_x - prev_x, smooth_y - prev_y)
             
-            if dist < 5: # إذا كانت اليد شبه ثابتة
+            if dist < 5:    
                 hover_time += 1
-                # رسم الدائرة التي تكبر
                 radius = min(hover_time * 3, 50)
                 cv2.circle(img, (int(idx_tip.x * img_w), int(idx_tip.y * img_h)), radius, (0, 255, 0), 2)
                 
                 if hover_time >= DWELL_THRESHOLD:
                     pyautogui.click()
-                    hover_time = 0 # إعادة الضبط بعد الضغط
+                    hover_time = 0               
             else:
-                hover_time = 0 # إعادة الضبط إذا تحركت اليد
+                hover_time = 0          
             
             # 3. فتح الكيبورد
             if math.hypot(idx_tip.x - pinky_tip.x, idx_tip.y - pinky_tip.y) < 0.05:
