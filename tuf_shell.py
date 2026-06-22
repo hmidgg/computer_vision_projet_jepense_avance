@@ -4,7 +4,6 @@ import pyautogui
 import os
 import math
 
-# إعدادات النظام
 pyautogui.FAILSAFE = False
 sw, sh = pyautogui.size()
 mp_hands = mp.solutions.hands
